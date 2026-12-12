@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Responsive viewport for mobile, tablet, and desktop -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- PWA Theme & Standalone App Meta Tags -->
+    <meta name="theme-color" content="#3730a3">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bhanu Exam">
+    <title>Bhanu Public School - Online Exam Portal (50 Questions Mode)</title>
+
+    <!-- Inline Web App Manifest for Standalone Home-Screen Shortcut Experience -->
+    <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Bhanu%20Public%20School%20Exam%20Portal%22%2C%22short_name%22%3A%22Bhanu%20Exam%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%233730a3%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2742%27%2520fill%3D%27%234338ca%27%2F%3E%253Ctext%2520x%3D%2796%27%2520y%3D%27122%27%2520font-size%3D%2784%27%2520text-anchor%3D%27middle%27%2520fill%3D%27white%27%253EBPS%253C%2Ftext%253E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D'>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tesseract.js OCR Library -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Custom Notification & Confirmation Modal (Replaces native alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl transform transition-all text-center border border-slate-100">
+            <div id="modal-icon" class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Notification</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6">Message goes here...</p>
+            <div id="modal-actions" class="flex gap-3">
+                <button type="button" id="modal-cancel-btn" onclick="closeModal()" class="hidden w-full bg-slate-200 hover:bg-slate-300 text-slate-800 py-2.5 rounded-xl font-semibold transition">Cancel</button>
+                <button type="button" id="modal-ok-btn" onclick="closeModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-semibold transition shadow-md">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-gradient-to-r from-indigo-700 via-indigo-800 to-indigo-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center gap-2">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="handleLogoClick()">
+                <div class="bg-white text-indigo-700 p-2.5 rounded-xl shadow-md shrink-0">
+                    <i class="fa-solid fa-graduation-cap text-xl sm:text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight">Bhanu Public School</h1>
+                    <p class="text-[11px] sm:text-xs text-indigo-200">Online Exam Portal (50 Questions Mode • App Ready)</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <button type="button" id="btn-install-app" onclick="installAppShortcut()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow" title="Install App">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Install App</span>
+                </button>
+                <button type="button" onclick="showAppShortcutGuide()" class="bg-indigo-950/60 hover:bg-indigo-950 text-indigo-100 border border-indigo-400/30 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1.5" title="Add App Shortcut to Home Screen">
+                    <i class="fa-solid fa-mobile-screen-button text-indigo-300"></i>
+                    <span class="hidden sm:inline">App Shortcut</span>
+                </button>
+                <div id="nav-user-info" class="hidden flex items-center space-x-2 sm:space-x-3">
+                    <span id="display-user-name" class="text-xs sm:text-sm font-medium bg-indigo-950/50 px-3 py-1.5 rounded-xl border border-indigo-500/30 hidden md:inline-block"></span>
+                    <button type="button" onclick="logout()" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition shadow">
+                        <i class="fa-solid fa-right-from-bracket sm:mr-1"></i> <span class="hidden sm:inline">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+        <!-- 1. Home / Role Selection Screen -->
+        <div id="screen-home" class="max-w-md mx-auto w-full bg-white rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+                    <i class="fa-solid fa-school"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-2">Welcome to Exam Portal</h2>
+                <p class="text-sm text-slate-500">Select your role to attend exams, scan 50-question papers with camera, or check class ranks.</p>
+            </div>
+            <div class="space-y-4">
+                <button type="button" onclick="showScreen('student-login')" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white py-3.5 rounded-xl font-semibold flex items-center justify-center space-x-3 transition shadow-lg shadow-indigo-200">
+                    <i class="fa-solid fa-user-graduate text-lg"></i>
+                    <span>Student Login</span>
+                </button>
+                <button type="button" onclick="showScreen('teacher-login')" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white py-3.5 rounded-xl font-semibold flex items-center justify-center space-x-3 transition shadow-lg shadow-emerald-200">
+                    <i class="fa-solid fa-chalkboard-user text-lg"></i>
+                    <span>Teacher Admin Login</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Student Login Screen -->
+        <div id="screen-student-login" class="hidden max-w-md mx-auto w-full bg-white rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="flex items-center mb-6">
+                <button type="button" onclick="showScreen('home')" class="text-slate-400 hover:text-slate-700 mr-3 p-2 rounded-xl hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-arrow-left text-lg"></i>
+                </button>
+                <h2 class="text-xl font-bold text-indigo-700">Student Portal Login</h2>
+            </div>
+            <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Full Name</label>
+                    <input type="text" id="std-name" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="e.g. Rahul Sharma">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Select Your Class (Grade 1 - 10)</label>
+                    <select id="std-class" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition bg-white">
+                        <option value="">Select Class (e.g. Class 6)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Subject</label>
+                    <select id="std-subject" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Section</label>
+                    <select id="std-section" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition bg-white">
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition shadow-lg shadow-indigo-200 mt-2">
+                    Start Exam <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </form>
+        </div>
+
+
+                <!-- Load Question Paper File or Code on This Phone (Saves by Class Locally) -->
+                <div class="mt-6 pt-5 border-t border-slate-200 space-y-3 bg-slate-50/80 p-4 rounded-2xl">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+                                <i class="fa-solid fa-file-import mr-1 text-indigo-600"></i> Receive / Load Paper on This Phone
+                            </h3>
+                            <p class="text-[11px] text-slate-500">Select Class &amp; load teacher's paper file or code. It saves locally on this phone for that class.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Save For Class</label>
+                            <select id="import-paper-class" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl bg-white text-xs font-bold text-slate-800 outline-none">
+                                <option value="auto">Auto (From Paper)</option>
+                                <option value="all">All Classes (1-10)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Save For Subject</label>
+                            <select id="import-paper-subject" class="w-full px-2.5 py-2 border border-slate-200 rounded-xl bg-white text-xs font-bold text-slate-800 outline-none">
+                                <option value="auto">Auto (From Paper)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="relative overflow-hidden flex items-center justify-center gap-2 bg-white hover:bg-indigo-50 text-indigo-700 border-2 border-dashed border-indigo-300 py-2.5 px-3 rounded-xl font-bold text-xs cursor-pointer transition">
+                        <i class="fa-solid fa-folder-open pointer-events-none"></i>
+                        <span class="pointer-events-none">Choose Paper File (.json / .txt)</span>
+                        <input type="file" id="student-paper-file-input" accept=".json,.txt,application/json,text/plain" onchange="handlePaperFileImport(this)" class="opacity-0 inset-0 w-full h-full absolute cursor-pointer z-10">
+                    </div>
+
+                    <div class="space-y-2">
+                        <textarea id="student-paper-code-input" rows="2" placeholder="Or paste Paper Code sent by teacher..." class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white text-[11px] font-mono text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        <button type="button" onclick="importPaperFromCodeInput()" class="w-full bg-indigo-100 hover:bg-indigo-200 text-indigo-900 py-2 rounded-xl font-bold text-xs transition">
+                            <i class="fa-solid fa-download mr-1"></i> Save Paper Code to This Phone
+                        </button>
+                    </div>
+                </div>
+
+        </div>
+
+        <!-- 3. Teacher Login Screen -->
+        <div id="screen-teacher-login" class="hidden max-w-md mx-auto w-full bg-white rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="flex items-center mb-6">
+                <button type="button" onclick="showScreen('home')" class="text-slate-400 hover:text-slate-700 mr-3 p-2 rounded-xl hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-arrow-left text-lg"></i>
+                </button>
+                <h2 class="text-xl font-bold text-emerald-700">Teacher Admin Login</h2>
+            </div>
+            <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Security Password</label>
+                    <input type="password" id="teacher-pass" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="Enter teacher security password">
+                    <p class="text-xs text-slate-400 mt-2 flex items-center space-x-1">
+                        <i class="fa-solid fa-key text-emerald-500"></i>
+                        <span>Password: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700 font-mono">bhanu1234 school</code></span>
+                    </p>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold transition shadow-lg shadow-emerald-200 mt-2">
+                    Login to Admin Panel
+                </button>
+            </form>
+        </div>
+
+        <!-- 4. Student Exam Dashboard -->
+        <div id="screen-student-dashboard" class="hidden max-w-3xl mx-auto w-full bg-white rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="border-b border-slate-100 pb-4 mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-indigo-700">Online Examination Paper</h2>
+                    <p id="student-exam-subtitle" class="text-xs sm:text-sm text-slate-500">Pick the best option for each question below and click Submit Answers.</p>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-indigo-700 flex items-center shrink-0">
+                    <span class="w-2 h-2 bg-emerald-500 rounded-full mr-2 animate-pulse"></span> Live Exam
+                </div>
+            </div>
+            
+            <div id="exam-questions-container" class="space-y-6">
+                <!-- Dynamically loaded questions for selected class -->
+            </div>
+
+            <button type="button" id="btn-submit-exam" onclick="submitExam()" class="mt-8 w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3.5 rounded-xl font-semibold transition shadow-lg shadow-indigo-200">
+                <i class="fa-solid fa-paper-plane mr-2"></i> Submit Exam Answers
+            </button>
+        </div>
+
+        <!-- 5. Student Result & Answer Key Review Screen -->
+        <div id="screen-student-result" class="hidden max-w-2xl mx-auto w-full bg-white rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-1">Exam Submitted Successfully!</h2>
+                <p class="text-sm text-slate-500">Your score and class rank have been updated automatically.</p>
+            </div>
+            
+            <div class="bg-slate-50 p-5 rounded-2xl mb-6 space-y-3 border border-slate-200/60">
+                <div class="flex justify-between text-sm"><span class="text-slate-500 font-medium">Student Name:</span> <span id="res-name" class="font-bold text-slate-900">-</span></div>
+                <div class="flex justify-between text-sm"><span class="text-slate-500 font-medium">Class & Section:</span> <span id="res-class" class="font-bold text-slate-900">-</span></div>
+                <div class="flex justify-between text-sm"><span class="text-slate-500 font-medium">Score Obtained:</span> <span id="res-score" class="font-bold text-indigo-600">-</span></div>
+                <div class="flex justify-between text-base border-t border-slate-200 pt-3"><span class="text-slate-700 font-semibold">Rank in Your Class:</span> <span id="res-rank" class="font-extrabold text-emerald-600 text-lg">-</span></div>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center">
+                    <i class="fa-solid fa-list-check text-indigo-600 mr-2"></i> Answer Key Review
+                </h3>
+                <div id="review-answers-container" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button type="button" onclick="showScreen('student-dashboard')" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 py-3 rounded-xl font-semibold transition">
+                    Retake Exam
+                </button>
+                <button type="button" onclick="logout()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition shadow">
+                    Finish & Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- 6. Teacher Dashboard -->
+        <div id="screen-teacher-dashboard" class="hidden max-w-5xl mx-auto w-full bg-white rounded-2xl shadow-xl overflow-hidden p-6 sm:p-8 border border-slate-100">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 pb-4 border-b border-slate-100 gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-emerald-700">Teacher Admin Control Panel</h2>
+                    <p class="text-sm text-slate-500">Capture up to 30 questions via Camera, auto-detect pencil tick marks, and assign by Class.</p>
+                </div>
+                <div class="flex bg-slate-100 p-1.5 rounded-xl w-full sm:w-auto">
+                    <button type="button" onclick="switchTeacherTab('questions')" id="tab-btn-q" class="flex-1 sm:flex-none px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs sm:text-sm font-semibold transition shadow-sm">
+                        <i class="fa-solid fa-camera mr-1"></i> Add / Scan 30 Questions
+                    </button>
+                    <button type="button" onclick="switchTeacherTab('ranks')" id="tab-btn-r" class="flex-1 sm:flex-none px-4 py-2 text-slate-600 rounded-lg text-xs sm:text-sm font-semibold transition">
+                        <i class="fa-solid fa-ranking-star mr-1"></i> Class-wise Ranks
+                    </button>
+                </div>
+            </div>
+
+            <!-- Teacher Tab 1: Add / Scan Questions -->
+            <div id="teacher-tab-questions" class="space-y-8">
+                
+                <!-- Camera & Photo Question Paper Scanner -->
+                <div class="bg-gradient-to-br from-indigo-50 to-blue-50/70 p-5 sm:p-6 rounded-2xl border border-indigo-200 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start sm:items-center space-x-3">
+                            <div class="bg-indigo-600 text-white p-3 rounded-xl shadow shrink-0">
+                                <i class="fa-solid fa-camera-retro text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-indigo-950 text-base sm:text-lg">Camera / Photo Question Paper Scanner (Max 50 Qs)</h3>
+                                <p class="text-xs text-slate-600">Mark the correct option (A, B, C, or D) with a pencil tick (✓) on your paper, take a photo, and it will auto-extract & auto-tick answers!</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="runSampleQuestionPaperScan()" class="bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm whitespace-nowrap self-start sm:self-center">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Demo Pencil-Tick Scan
+                        </button>
+                    </div>
+
+                    <!-- Step 1: Select Target Class & Subject -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1.5">
+                                <i class="fa-solid fa-users-rectangle mr-1 text-indigo-600"></i> Select Target Class (e.g. Class 6)
+                            </label>
+                            <select id="ocr-target-class" class="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl bg-indigo-50/40 text-sm font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="6" selected>Class 6 (6th Class)</option>
+                                <option value="all">All Classes (1 - 10)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1.5">
+                                <i class="fa-solid fa-book-open mr-1 text-indigo-600"></i> Select Subject
+                            </label>
+                            <select id="ocr-target-subject" class="w-full px-3.5 py-2.5 border border-indigo-200 rounded-xl bg-indigo-50/40 text-sm font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500">
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Direct Overlay Camera & Gallery File Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="relative overflow-hidden flex items-center justify-center gap-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white py-3.5 px-4 rounded-xl font-semibold text-sm transition shadow-md cursor-pointer">
+                            <i class="fa-solid fa-camera text-lg pointer-events-none"></i>
+                            <span class="pointer-events-none">Take Photo with Camera</span>
+                            <input type="file" id="qp-camera-input" accept="image/*" capture="environment" onchange="handleImageSelected(this)" aria-label="Take Photo with Camera" class="opacity-0 inset-0 w-full h-full absolute cursor-pointer z-10">
+                        </div>
+
+                        <div class="relative overflow-hidden flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 active:scale-[0.99] text-indigo-700 border-2 border-indigo-300 py-3 px-4 rounded-xl font-semibold text-sm transition shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-images text-lg pointer-events-none"></i>
+                            <span id="file-label-text" class="pointer-events-none">Upload from Gallery</span>
+                            <input type="file" id="qp-gallery-input" accept="image/*" onchange="handleImageSelected(this)" aria-label="Upload from Gallery" class="opacity-0 inset-0 w-full h-full absolute cursor-pointer z-10">
+                        </div>
+                    </div>
+
+                    <!-- Image Preview & Scan Action -->
+                    <div id="image-preview-box" class="hidden bg-white p-4 rounded-xl border border-indigo-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-image text-indigo-600 mr-1"></i> Selected Paper Image Preview:</span>
+                            <button type="button" onclick="clearSelectedImage()" class="text-xs text-rose-500 font-semibold hover:underline">Remove</button>
+                        </div>
+                        <img id="qp-preview-img" src="" alt="Question Paper Preview" class="max-h-56 mx-auto rounded-lg border border-slate-200 object-contain">
+                        <button type="button" onclick="processQuestionPaperImage()" id="btn-scan-qp" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm transition shadow-md">
+                            <i class="fa-solid fa-microchip mr-1.5"></i> Recognize Questions & Pencil Ticks
+                        </button>
+                    </div>
+
+                    <!-- OCR Progress Bar / Status -->
+                    <div id="ocr-loading" class="hidden flex items-center space-x-3 text-indigo-700 text-sm font-medium bg-white p-4 rounded-xl border border-indigo-100 shadow-sm">
+                        <i class="fa-solid fa-circle-notch fa-spin text-xl text-indigo-600"></i>
+                        <span id="ocr-status-text">Scanning image & detecting pencil ticks...</span>
+                    </div>
+
+                    <!-- Separated Questions Review & Edit Area -->
+                    <div id="extracted-questions-wrapper" class="hidden space-y-4 pt-4 border-t border-indigo-200">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">Extracted Questions & Auto-Ticked Answers:</h4>
+                                <p class="text-xs text-slate-500">Verify options A, B, C, D and confirm the ticked correct option below.</p>
+                            </div>
+                            <span id="extracted-count-badge" class="text-xs font-bold bg-indigo-600 text-white px-3 py-1.5 rounded-full self-start">0 / 50 Found</span>
+                        </div>
+                        <div id="extracted-questions-list" class="space-y-4 max-h-[550px] overflow-y-auto pr-1"></div>
+                        <button type="button" onclick="saveAllExtractedQuestions()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-bold text-sm transition shadow-lg">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Publish to Selected Class
+                        </button>
+                    </div>
+                </div>
+
+
+                <!-- Offline Paper Pack Export / Share / Code (No Cloud or Database Server Required) -->
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 p-5 sm:p-6 rounded-2xl border border-emerald-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-start sm:items-center space-x-3">
+                            <div class="bg-emerald-600 text-white p-3 rounded-xl shadow shrink-0">
+                                <i class="fa-solid fa-share-nodes text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-emerald-950 text-base sm:text-lg">Share Paper Pack to Other Phones (No Cloud / No Server)</h3>
+                                <p class="text-xs text-slate-600">Export a small paper file or copy Paper Code for the selected Class &amp; Subject and send via WhatsApp. Other phones save it to their local storage by class.</p>
+                            </div>
+                        </div>
+                        <span id="pack-matching-count" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full self-start sm:self-center">0 Qs in Selection</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-4 rounded-xl border border-emerald-100 shadow-sm">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-1.5">Pack Class</label>
+                            <select id="pack-target-class" onchange="updatePaperPackPreview()" class="w-full px-3.5 py-2.5 border border-emerald-200 rounded-xl bg-emerald-50/40 text-sm font-bold text-emerald-950 outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="6" selected>Class 6 (6th Class)</option>
+                                <option value="all">All Classes (1 - 10)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-emerald-950 mb-1.5">Pack Subject</label>
+                            <select id="pack-target-subject" onchange="updatePaperPackPreview()" class="w-full px-3.5 py-2.5 border border-emerald-200 rounded-xl bg-emerald-50/40 text-sm font-bold text-emerald-950 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" onclick="downloadPaperPackFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-arrow-down"></i>
+                            <span>Download Paper File</span>
+                        </button>
+                        <button type="button" onclick="sharePaperPack()" class="bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-share-from-square"></i>
+                            <span>Share to WhatsApp / App</span>
+                        </button>
+                        <button type="button" onclick="copyPaperPackCode()" class="bg-white hover:bg-slate-50 text-emerald-800 border-2 border-emerald-300 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Copy Paper Code</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl border border-emerald-200 space-y-2">
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
+                            <i class="fa-solid fa-pen-to-square mr-1 text-emerald-600"></i> Custom Paper Code Name (Optional)
+                        </label>
+                        <input type="text" id="custom-paper-code-name" oninput="updatePaperPackPreview()" placeholder="e.g. 6th class Bhanu123" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500">
+                        <p class="text-[10px] text-slate-500">Example: <span class="font-mono font-semibold text-slate-700">6th class Bhanu123</span> — this custom name will be added at the start of your Paper Code.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Paper Code (Optional - Paste into Student/Other Phone)</label>
+                        <textarea id="teacher-paper-code-box" rows="2" readonly onclick="this.select()" class="w-full px-3 py-2 border border-emerald-200 rounded-xl bg-white text-[11px] font-mono text-slate-700 outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- Manual Question Entry Form -->
+                <form onsubmit="handleAddQuestion(event)" class="bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200/70 space-y-4">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-plus text-emerald-600"></i>
+                        <span>Add Single Question Manually (Up to 50 Questions)</span>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Question Statement</label>
+                            <input type="text" id="t-qtext" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Type your question here...">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Target Class</label>
+                            <select id="t-target-class" class="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-semibold">
+                                <option value="6">Class 6</option>
+                                <option value="all">All Classes (1-10)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Subject</label>
+                            <select id="t-subject" required class="w-full px-4 py-2.5 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm"></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Option A (Mandatory)</label>
+                            <input type="text" id="t-optA" required class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Option A">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Option B (Mandatory)</label>
+                            <input type="text" id="t-optB" required class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Option B">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Option C</label>
+                            <input type="text" id="t-optC" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Option C (Optional)">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Option D</label>
+                            <input type="text" id="t-optD" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Option D (Optional)">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tick Correct Answer</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <label class="flex items-center justify-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50">
+                                <input type="radio" name="t-correct-radio" value="A" checked class="text-emerald-600"> <span class="font-bold text-sm">A</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50">
+                                <input type="radio" name="t-correct-radio" value="B" class="text-emerald-600"> <span class="font-bold text-sm">B</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50">
+                                <input type="radio" name="t-correct-radio" value="C" class="text-emerald-600"> <span class="font-bold text-sm">C</span>
+                            </label>
+                            <label class="flex items-center justify-center gap-2 p-2.5 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50">
+                                <input type="radio" name="t-correct-radio" value="D" class="text-emerald-600"> <span class="font-bold text-sm">D</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition shadow">
+                        <i class="fa-solid fa-plus mr-1"></i> Save Question
+                    </button>
+                </form>
+
+                <!-- Active Question Paper List -->
+                <div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">Uploaded Question Papers by Class</h3>
+                            <p id="active-q-counter" class="text-xs text-slate-500">Showing 0 / 50 questions</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="teacher-q-filter" onchange="loadTeacherQuestions()" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold bg-white outline-none">
+                                <option value="all">View: All Classes</option>
+                            </select>
+                            <select id="teacher-subject-filter" onchange="loadTeacherQuestions()" class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-semibold bg-white outline-none"></select>
+                            <button type="button" onclick="confirmClearAllQuestions()" class="text-xs text-rose-600 hover:text-rose-700 font-semibold bg-rose-50 px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Clear Filtered
+                            </button>
+                        </div>
+                    </div>
+                    <div id="teacher-questions-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Teacher Tab 2: Class-wise & Section-wise Ranks -->
+            <div id="teacher-tab-ranks" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200/60">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Ranks by Class and Section</h3>
+                        <p class="text-xs text-slate-500">Ranked automatically by marks obtained and percentage across Grades 1 to 10.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <select id="filter-class" onchange="renderRanks()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500 flex-1 sm:w-40">
+                            <option value="all">All Classes</option>
+                        </select>
+                        <select id="filter-section" onchange="renderRanks()" class="px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500 flex-1 sm:w-36">
+                            <option value="all">All Sections</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-2xl shadow-sm">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="p-3.5">Rank</th>
+                                <th class="p-3.5">Student Name</th>
+                                <th class="p-3.5">Class</th>
+                                <th class="p-3.5">Section</th>
+                                <th class="p-3.5">Subject</th>
+                                <th class="p-3.5">Score</th>
+                                <th class="p-3.5">Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ranks-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200/80 py-4 text-center text-xs text-slate-500 mt-auto">
+        &copy; 2026 Bhanu Public School - Online Exam Portal (50 Questions System).
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        const MAX_QUESTIONS = 50;
+        const SUBJECTS = ['Mixed Subject', 'Telugu', 'English', 'Hindi', 'Science', 'Social', 'Maths'];
+        const QUESTIONS_KEY = 'bhanu_questions_50q_v1';
+        const SUBMISSIONS_KEY = 'bhanu_submissions_50q_v1';
+
+        let currentUser = null;
+        let extractedQuestionsBuffer = [];
+        let activeImageFile = null;
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        async function installAppShortcut() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+            } else {
+                showAppShortcutGuide();
+            }
+        }
+
+        // Populate all subject dropdowns
+        function populateSubjectDropdowns() {
+            const ids = ['std-subject', 't-subject', 'ocr-target-subject', 'teacher-subject-filter', 'pack-target-subject', 'import-paper-subject'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === 'teacher-subject-filter') {
+                    el.innerHTML = '<option value="all">All Subjects</option>';
+                } else if (id === 'import-paper-subject') {
+                    el.innerHTML = '<option value="auto">Auto (From Paper)</option>';
+                } else {
+                    el.innerHTML = '<option value="">Select Subject</option>';
+                }
+                SUBJECTS.forEach(subject => {
+                    const option = document.createElement('option');
+                    option.value = subject;
+                    option.textContent = subject;
+                    el.appendChild(option);
+                });
+                if (id === 't-subject' || id === 'ocr-target-subject' || id === 'pack-target-subject') {
+                    el.value = 'Science';
+                }
+            });
+        }
+
+        // Populate Class 1 to 10 dropdowns
+        function populateClassDropdowns() {
+            const dropdownIds = ['std-class', 'filter-class', 't-target-class', 'ocr-target-class', 'teacher-q-filter', 'pack-target-class', 'import-paper-class'];
+            dropdownIds.forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                for (let i = 1; i <= 10; i++) {
+                    if ((id === 'ocr-target-class' || id === 't-target-class' || id === 'pack-target-class') && i === 6) continue;
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = `Class ${i}`;
+                    select.appendChild(opt);
+                }
+            });
+        }
+
+        populateClassDropdowns();
+        populateSubjectDropdowns();
+
+        // Seed default Class 6 Science sample questions if localStorage is empty
+        try {
+            if (!localStorage.getItem(QUESTIONS_KEY)) {
+                const sampleClass6Questions = [
+                    { id: 1001, targetClass: "6", subject: "Science", text: "Which part of the plant conducts photosynthesis?", options: { A: "Root", B: "Leaf", C: "Stem", D: "Flower" }, correct: "B" },
+                    { id: 1002, targetClass: "6", subject: "Science", text: "Which vitamin is rich in citrus fruits like oranges and lemons?", options: { A: "Vitamin A", B: "Vitamin B", C: "Vitamin C", D: "Vitamin D" }, correct: "C" },
+                    { id: 1003, targetClass: "6", subject: "Science", text: "What is the SI unit of length?", options: { A: "Centimeter", B: "Meter", C: "Kilometer", D: "Millimeter" }, correct: "B" }
+                ];
+                localStorage.setItem(QUESTIONS_KEY, JSON.stringify(sampleClass6Questions));
+            }
+
+            if (!localStorage.getItem(SUBMISSIONS_KEY)) {
+                localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify([
+                    { name: "Vikramaditya Rao", stdClass: "6", section: "A", subject: "Science", score: 28, total: 30 },
+                    { name: "Ananya Reddy", stdClass: "6", section: "B", subject: "Science", score: 26, total: 30 }
+                ]));
+            }
+        } catch (storageErr) {
+            console.warn("LocalStorage initialization warning:", storageErr);
+        }
+
+        // Custom Modal Helpers
+        function openModal(title, message, isSuccess = true) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-cancel-btn').classList.add('hidden');
+            const okBtn = document.getElementById('modal-ok-btn');
+            okBtn.onclick = closeModal;
+            okBtn.innerText = 'OK';
+
+            const iconDiv = document.getElementById('modal-icon');
+            if (isSuccess) {
+                iconDiv.className = "w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl";
+                iconDiv.innerHTML = '<i class="fa-solid fa-check"></i>';
+            } else {
+                iconDiv.className = "w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl";
+                iconDiv.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function openConfirmModal(title, message, onConfirmCallback) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('modal-cancel-btn').classList.remove('hidden');
+            
+            const iconDiv = document.getElementById('modal-icon');
+            iconDiv.className = "w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 text-xl";
+            iconDiv.innerHTML = '<i class="fa-solid fa-circle-question"></i>';
+
+            const okBtn = document.getElementById('modal-ok-btn');
+            okBtn.innerText = 'Yes, Confirm';
+            okBtn.onclick = function() {
+                closeModal();
+                onConfirmCallback();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Home-screen App Shortcut instructions modal
+        function showAppShortcutGuide() {
+            openModal(
+                "Add Bhanu Exam to Home Screen",
+                "Host this page on a URL (like GitHub Pages), open in Chrome or Safari, tap the browser menu (⋮ or Share), and select 'Add to Home screen' to launch it like a standalone app."
+            );
+        }
+
+        function handleLogoClick() {
+            if (!currentUser) {
+                showScreen('home');
+            }
+        }
+
+        function showScreen(screenId) {
+            const screens = ['home', 'student-login', 'teacher-login', 'student-dashboard', 'student-result', 'teacher-dashboard'];
+            screens.forEach(s => {
+                const el = document.getElementById(`screen-${s}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const target = document.getElementById(`screen-${screenId}`);
+            if (target) target.classList.remove('hidden');
+
+            const navUser = document.getElementById('nav-user-info');
+            if (currentUser) {
+                navUser.classList.remove('hidden');
+                document.getElementById('display-user-name').innerText = currentUser.role === 'teacher' 
+                    ? 'Teacher Admin' 
+                    : `${currentUser.name} (Class ${currentUser.stdClass}-${currentUser.section})`;
+            } else {
+                navUser.classList.add('hidden');
+            }
+
+            if (screenId === 'student-dashboard') {
+                loadStudentExam();
+            }
+            if (screenId === 'teacher-dashboard') {
+                switchTeacherTab('questions');
+                loadTeacherQuestions();
+            }
+        }
+
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('std-name').value.trim();
+            const stdClass = document.getElementById('std-class').value;
+            const section = document.getElementById('std-section').value;
+            const subject = document.getElementById('std-subject').value;
+
+            if (!name || !stdClass || !subject) {
+                openModal("Missing Details", "Please enter your name, class, and subject.", false);
+                return;
+            }
+
+            currentUser = { name, stdClass, section, subject, role: 'student' };
+            showScreen('student-dashboard');
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('teacher-pass').value;
+            if (pass === 'bhanu1234 school') {
+                currentUser = { name: 'Teacher Admin', role: 'teacher' };
+                document.getElementById('teacher-pass').value = '';
+                showScreen('teacher-dashboard');
+            } else {
+                openModal("Access Denied", "Incorrect security password! Please enter: bhanu1234 school", false);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showScreen('home');
+        }
+
+        // --- Reliable Camera & Gallery Image Selection ---
+        function handleImageSelected(input) {
+            if (input.files && input.files[0]) {
+                activeImageFile = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('qp-preview-img').src = e.target.result;
+                    document.getElementById('image-preview-box').classList.remove('hidden');
+                };
+                reader.readAsDataURL(activeImageFile);
+            }
+        }
+
+        function clearSelectedImage() {
+            activeImageFile = null;
+            document.getElementById('qp-camera-input').value = '';
+            document.getElementById('qp-gallery-input').value = '';
+            document.getElementById('image-preview-box').classList.add('hidden');
+        }
+
+        // --- Demo Pencil-Tick Scan ---
+        function runSampleQuestionPaperScan() {
+            const loadingBox = document.getElementById('ocr-loading');
+            const statusText = document.getElementById('ocr-status-text');
+            const wrapper = document.getElementById('extracted-questions-wrapper');
+
+            wrapper.classList.add('hidden');
+            loadingBox.classList.remove('hidden');
+            statusText.innerText = "Scanning paper & recognizing pencil ticks (✓) on options...";
+
+            const sampleOCRText = `
+1. Which gas is essential for human respiration?
+A) Nitrogen
+B) Oxygen ✓
+C) Carbon Dioxide
+D) Helium
+
+2. What is the boiling point of water?
+A) 50°C
+B) 80°C
+C) 100°C ✓
+D) 120°C
+
+3. Which planet is closest to the Sun?
+A) Mercury ✓
+B) Venus
+C) Earth
+D) Mars
+            `;
+
+            setTimeout(() => {
+                loadingBox.classList.add('hidden');
+                parseQuestionsFromText(sampleOCRText);
+            }, 500);
+        }
+
+        // --- Tesseract.js OCR + Pencil Tick / Mark Detection ---
+        async function processQuestionPaperImage() {
+            if (!activeImageFile) {
+                openModal("No Photo Selected", "Please capture a photo using the camera or upload an image from gallery first.", false);
+                return;
+            }
+
+            const loadingBox = document.getElementById('ocr-loading');
+            const statusText = document.getElementById('ocr-status-text');
+            const wrapper = document.getElementById('extracted-questions-wrapper');
+            const scanBtn = document.getElementById('btn-scan-qp');
+
+            loadingBox.classList.remove('hidden');
+            wrapper.classList.add('hidden');
+            scanBtn.disabled = true;
+            scanBtn.classList.add('opacity-60', 'cursor-not-allowed');
+            statusText.innerText = "Scanning question paper & detecting pencil ticks...";
+
+            try {
+                const worker = await Tesseract.createWorker({
+                    logger: m => {
+                        if (m.status === 'recognizing text') {
+                            statusText.innerText = `Recognizing questions & pencil marks: ${Math.round(m.progress * 100)}%`;
+                        }
+                    }
+                });
+                await worker.loadLanguage('eng');
+                await worker.initialize('eng');
+                const { data: { text } } = await worker.recognize(activeImageFile);
+                await worker.terminate();
+
+                parseQuestionsFromText(text);
+            } catch (err) {
+                console.error(err);
+                openModal("Scan Error", "Could not read the image clearly. Ensure good lighting and clear handwriting/print.", false);
+            } finally {
+                loadingBox.classList.add('hidden');
+                scanBtn.disabled = false;
+                scanBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        // Detects if an option line has a pencil tick/mark (✓, ✔, *, [x], (✓), ->, etc.)
+        function detectPencilTick(optionText) {
+            const tickPattern = /(✓|✔|☑|\*|\[\s*[x✓]\s*\]|\(\s*[✓\*]\s*\)|<-|->|tick)/i;
+            const hasTick = tickPattern.test(optionText);
+            const cleanedText = optionText.replace(tickPattern, '').trim();
+            return { hasTick, cleanedText };
+        }
+
+        function parseQuestionsFromText(rawText) {
+            const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            extractedQuestionsBuffer = [];
+            let currentQ = null;
+
+            lines.forEach(line => {
+                const qMatch = line.match(/^(?:Q(?:uestion)?\.?\s*)?(\d+)[\.\)\:\-]\s*(.+)/i);
+                const optMatch = line.match(/^(?:✓|✔|\*)?\s*\(?([A-Da-d])[\)\.\:\-]\s*(.+)/);
+
+                if (qMatch) {
+                    if (currentQ) extractedQuestionsBuffer.push(currentQ);
+                    currentQ = {
+                        text: qMatch[2],
+                        options: { A: "", B: "", C: "", D: "" },
+                        correct: "A",
+                        autoDetected: false
+                    };
+                } else if (optMatch && currentQ) {
+                    const letter = optMatch[1].toUpperCase();
+                    const { hasTick, cleanedText } = detectPencilTick(optMatch[2]);
+                    currentQ.options[letter] = cleanedText;
+                    if (hasTick || /^(✓|✔|\*)/.test(line)) {
+                        currentQ.correct = letter;
+                        currentQ.autoDetected = true;
+                    }
+                } else if (currentQ) {
+                    const inlineOptions = [...line.matchAll(/(?:^|\s)\(?([A-Da-d])[\)\.]\s*([^\(\)]+?)(?=(?:\s+\(?[A-Da-d][\)\.]|$))/g)];
+                    if (inlineOptions.length >= 2) {
+                        inlineOptions.forEach(match => {
+                            const letter = match[1].toUpperCase();
+                            const { hasTick, cleanedText } = detectPencilTick(match[2]);
+                            currentQ.options[letter] = cleanedText;
+                            if (hasTick) {
+                                currentQ.correct = letter;
+                                currentQ.autoDetected = true;
+                            }
+                        });
+                    } else if (!currentQ.options.A) {
+                        currentQ.text += " " + line;
+                    }
+                }
+            });
+
+            if (currentQ) extractedQuestionsBuffer.push(currentQ);
+
+            if (extractedQuestionsBuffer.length === 0 && lines.length > 0) {
+                lines.forEach(l => {
+                    extractedQuestionsBuffer.push({
+                        text: l,
+                        options: { A: "", B: "", C: "", D: "" },
+                        correct: "A",
+                        autoDetected: false
+                    });
+                });
+            }
+
+            renderExtractedQuestions();
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderExtractedQuestions() {
+            const wrapper = document.getElementById('extracted-questions-wrapper');
+            const list = document.getElementById('extracted-questions-list');
+            const countBadge = document.getElementById('extracted-count-badge');
+
+            if (extractedQuestionsBuffer.length === 0) {
+                openModal("No Questions Detected", "Could not detect any readable questions in the image. Try taking a clearer photo.", false);
+                return;
+            }
+
+            if (extractedQuestionsBuffer.length > MAX_QUESTIONS) {
+                extractedQuestionsBuffer = extractedQuestionsBuffer.slice(0, MAX_QUESTIONS);
+                openModal("50 Question Limit", `Only the first ${MAX_QUESTIONS} questions were kept per exam paper.`, false);
+            }
+
+            countBadge.innerText = `${extractedQuestionsBuffer.length} / ${MAX_QUESTIONS} Ready`;
+            wrapper.classList.remove('hidden');
+
+            list.innerHTML = extractedQuestionsBuffer.map((q, idx) => `
+                <div class="bg-white p-4 rounded-xl border-2 ${q.autoDetected ? 'border-emerald-300' : 'border-indigo-200'} shadow-sm space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-indigo-700 text-sm bg-indigo-50 px-2.5 py-1 rounded-lg">Q${idx + 1}</span>
+                            ${q.autoDetected ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check-circle mr-1"></i>Pencil Tick Detected</span>' : ''}
+                        </div>
+                        <button type="button" onclick="removeExtractedQ(${idx})" class="text-rose-500 hover:text-rose-700 text-xs font-semibold">
+                            <i class="fa-solid fa-xmark mr-1"></i> Remove
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold uppercase text-slate-400 mb-1">Question Text</label>
+                        <input type="text" value="${escapeHTML(q.text)}" onchange="extractedQuestionsBuffer[${idx}].text = this.value" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        ${['A', 'B', 'C', 'D'].map(opt => `
+                            <div class="flex items-center space-x-2 p-1.5 rounded-lg border ${q.correct === opt ? 'bg-emerald-50 border-emerald-400' : 'border-slate-200'}">
+                                <input type="radio" name="ext_correct_${idx}" value="${opt}" ${q.correct === opt ? 'checked' : ''} onchange="setExtractedCorrect(${idx}, '${opt}')" class="w-4 h-4 text-emerald-600 cursor-pointer" title="Tick as Correct Answer">
+                                <span class="font-bold text-indigo-700 w-4">${opt})</span>
+                                <input type="text" placeholder="Option ${opt} ${opt === 'A' || opt === 'B' ? '(Mandatory)' : ''}" value="${escapeHTML(q.options[opt])}" onchange="extractedQuestionsBuffer[${idx}].options['${opt}'] = this.value" class="w-full px-2 py-1 bg-transparent outline-none font-medium text-slate-800">
+                            </div>
+                        `).join('')}
+                    </div>
+                    <p class="text-[11px] text-emerald-700 font-semibold">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Ticked Correct Answer: Option ${q.correct}
+                    </p>
+                </div>
+            `).join('');
+        }
+
+        function setExtractedCorrect(idx, opt) {
+            extractedQuestionsBuffer[idx].correct = opt;
+            renderExtractedQuestions();
+        }
+
+        function removeExtractedQ(index) {
+            extractedQuestionsBuffer.splice(index, 1);
+            if (extractedQuestionsBuffer.length === 0) {
+                document.getElementById('extracted-questions-wrapper').classList.add('hidden');
+            } else {
+                renderExtractedQuestions();
+            }
+        }
+
+        function saveAllExtractedQuestions() {
+            if (extractedQuestionsBuffer.length === 0) return;
+
+            for (let i = 0; i < extractedQuestionsBuffer.length; i++) {
+                const q = extractedQuestionsBuffer[i];
+                if (!q.options.A.trim() || !q.options.B.trim()) {
+                    openModal("Mandatory Options Missing", `Question ${i + 1} must have at least Option A and Option B filled.`, false);
+                    return;
+                }
+            }
+
+            let questions = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+            const targetClass = document.getElementById('ocr-target-class').value || '6';
+            const subject = document.getElementById('ocr-target-subject').value || 'Science';
+            const existingCount = questions.filter(q => q.subject === subject && (q.targetClass || 'all') === targetClass).length;
+
+            if (existingCount + extractedQuestionsBuffer.length > MAX_QUESTIONS) {
+                openModal("50 Question Limit", `Only ${Math.max(0, MAX_QUESTIONS - existingCount)} more question(s) can be added for ${targetClass === 'all' ? 'All Classes' : 'Class ' + targetClass} - ${subject}.`, false);
+                return;
+            }
+
+            const count = extractedQuestionsBuffer.length;
+            extractedQuestionsBuffer.forEach((q, i) => {
+                questions.push({
+                    id: Date.now() + i,
+                    targetClass: targetClass,
+                    subject: subject,
+                    text: q.text.trim() || `Question ${existingCount + i + 1}`,
+                    options: {
+                        A: q.options.A.trim(),
+                        B: q.options.B.trim(),
+                        C: q.options.C.trim() || '',
+                        D: q.options.D.trim() || ''
+                    },
+                    correct: q.correct
+                });
+            });
+
+            localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+            extractedQuestionsBuffer = [];
+            document.getElementById('extracted-questions-wrapper').classList.add('hidden');
+            clearSelectedImage();
+            
+            document.getElementById('teacher-q-filter').value = targetClass;
+            document.getElementById('teacher-subject-filter').value = subject;
+            loadTeacherQuestions();
+
+            const classLabel = targetClass === 'all' ? 'All Classes' : `Class ${targetClass}`;
+            openModal("Published Successfully!", `${count} question(s) published for ${classLabel} (${subject}). Students of ${classLabel} can now attend this exam!`);
+        }
+
+        // --- Student Exam Loading (Filtered by Class & Subject) ---
+        function getStudentActiveQuestions() {
+            const allQuestions = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+            if (!currentUser || !currentUser.stdClass) return allQuestions.slice(0, MAX_QUESTIONS);
+            const classQs = allQuestions.filter(q =>
+                (q.targetClass === currentUser.stdClass || q.targetClass === 'all')
+            );
+            if (currentUser.subject === 'Mixed Subject') {
+                const mixedExplicit = classQs.filter(q => (q.subject || '') === 'Mixed Subject');
+                if (mixedExplicit.length > 0) return mixedExplicit.slice(0, MAX_QUESTIONS);
+                return classQs.slice(0, MAX_QUESTIONS);
+            }
+            return classQs.filter(q => (q.subject || 'Science') === currentUser.subject).slice(0, MAX_QUESTIONS);
+        }
+
+        function loadStudentExam() {
+            const questions = getStudentActiveQuestions();
+            const container = document.getElementById('exam-questions-container');
+            const submitBtn = document.getElementById('btn-submit-exam');
+            const subtitle = document.getElementById('student-exam-subtitle');
+
+            if (currentUser) {
+                subtitle.innerText = `Class ${currentUser.stdClass} (Section ${currentUser.section}) • ${currentUser.subject} — Total Questions: ${questions.length} / ${MAX_QUESTIONS}`;
+            }
+
+            if (questions.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-500 bg-slate-50 rounded-2xl border border-slate-200/70">No question paper uploaded yet for <strong>Class ${currentUser ? currentUser.stdClass : ''} - ${currentUser ? currentUser.subject : ''}</strong>.</div>`;
+                submitBtn.classList.add('hidden');
+                return;
+            }
+
+            submitBtn.classList.remove('hidden');
+            container.innerHTML = questions.map((q, index) => {
+                const availableOpts = ['A', 'B', 'C', 'D'].filter(opt => q.options[opt] && q.options[opt].trim() !== '');
+                return `
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/70 shadow-sm">
+                        <p class="font-semibold text-slate-900 mb-4 text-base">
+                            <span class="text-indigo-600 font-bold mr-1">Q${index + 1}.</span> ${escapeHTML(q.text)}
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${availableOpts.map(opt => `
+                                <label class="flex items-center space-x-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:bg-indigo-50/60 hover:border-indigo-300 transition">
+                                    <input type="radio" name="q_${q.id}" value="${opt}" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                    <span class="text-sm font-medium text-slate-700"><strong class="text-indigo-600">${opt})</strong> ${escapeHTML(q.options[opt])}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitExam() {
+            const questions = getStudentActiveQuestions();
+            if (questions.length === 0) return;
+
+            let score = 0;
+            let reviewHTML = '';
+
+            questions.forEach((q, idx) => {
+                const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                const chosen = selected ? selected.value : null;
+                const isCorrect = chosen === q.correct;
+                if (isCorrect) score++;
+
+                const chosenText = chosen ? `${chosen}) ${escapeHTML(q.options[chosen])}` : 'Not Answered';
+                const correctText = `${q.correct}) ${escapeHTML(q.options[q.correct])}`;
+
+                reviewHTML += `
+                    <div class="p-3.5 rounded-xl border text-xs ${isCorrect ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200'}">
+                        <div class="flex justify-between items-start gap-2 mb-1">
+                            <p class="font-bold text-slate-800">Q${idx + 1}. ${escapeHTML(q.text)}</p>
+                            <span class="px-2 py-0.5 rounded-md font-bold whitespace-nowrap ${isCorrect ? 'bg-emerald-200 text-emerald-800' : 'bg-rose-200 text-rose-800'}">
+                                ${isCorrect ? 'Correct' : 'Wrong'}
+                            </span>
+                        </div>
+                        <p class="text-slate-600 mt-1">Your Pick: <span class="font-semibold text-slate-900">${chosenText}</span></p>
+                        <p class="text-emerald-700 font-semibold mt-0.5">Correct Answer: ${correctText}</p>
+                    </div>
+                `;
+            });
+
+            let submissions = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY)) || [];
+            submissions = submissions.filter(s => !(s.name.toLowerCase() === currentUser.name.toLowerCase() && s.stdClass === currentUser.stdClass && s.section === currentUser.section && s.subject === currentUser.subject));
+            submissions.push({
+                name: currentUser.name,
+                stdClass: currentUser.stdClass,
+                section: currentUser.section,
+                subject: currentUser.subject,
+                score: score,
+                total: questions.length
+            });
+            localStorage.setItem(SUBMISSIONS_KEY, JSON.stringify(submissions));
+
+            const classSubmissions = submissions
+                .filter(s => s.stdClass === currentUser.stdClass && s.subject === currentUser.subject)
+                .sort((a, b) => (b.score / b.total) - (a.score / a.total) || b.score - a.score);
+            const rankIndex = classSubmissions.findIndex(s => s.name.toLowerCase() === currentUser.name.toLowerCase() && s.section === currentUser.section);
+            const classRank = rankIndex !== -1 ? `#${rankIndex + 1} of ${classSubmissions.length}` : '#1';
+            const percentage = Math.round((score / questions.length) * 100);
+
+            document.getElementById('res-name').innerText = currentUser.name;
+            document.getElementById('res-class').innerText = `Class ${currentUser.stdClass} - Section ${currentUser.section} (${currentUser.subject})`;
+            document.getElementById('res-score').innerText = `${score} / ${questions.length} (${percentage}%)`;
+            document.getElementById('res-rank').innerText = `${classRank} (Class ${currentUser.stdClass})`;
+            document.getElementById('review-answers-container').innerHTML = reviewHTML;
+            showScreen('student-result');
+        }
+
+        // --- Teacher Manual & Management Controls ---
+        function switchTeacherTab(tab) {
+            if (tab === 'questions') {
+                document.getElementById('teacher-tab-questions').classList.remove('hidden');
+                document.getElementById('teacher-tab-ranks').classList.add('hidden');
+                document.getElementById('tab-btn-q').className = "flex-1 sm:flex-none px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs sm:text-sm font-semibold transition shadow-sm";
+                document.getElementById('tab-btn-r').className = "flex-1 sm:flex-none px-4 py-2 text-slate-600 rounded-lg text-xs sm:text-sm font-semibold transition";
+            } else {
+                document.getElementById('teacher-tab-questions').classList.add('hidden');
+                document.getElementById('teacher-tab-ranks').classList.remove('hidden');
+                document.getElementById('tab-btn-q').className = "flex-1 sm:flex-none px-4 py-2 text-slate-600 rounded-lg text-xs sm:text-sm font-semibold transition";
+                document.getElementById('tab-btn-r').className = "flex-1 sm:flex-none px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs sm:text-sm font-semibold transition shadow-sm";
+                renderRanks();
+            }
+        }
+
+        function handleAddQuestion(e) {
+            e.preventDefault();
+            const text = document.getElementById('t-qtext').value.trim();
+            const targetClass = document.getElementById('t-target-class').value || '6';
+            const subject = document.getElementById('t-subject').value || 'Science';
+            const options = {
+                A: document.getElementById('t-optA').value.trim(),
+                B: document.getElementById('t-optB').value.trim(),
+                C: document.getElementById('t-optC').value.trim(),
+                D: document.getElementById('t-optD').value.trim()
+            };
+            const correct = document.querySelector('input[name="t-correct-radio"]:checked').value;
+
+            let questions = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+            const existingCount = questions.filter(q => q.subject === subject && (q.targetClass || 'all') === targetClass).length;
+            if (existingCount >= MAX_QUESTIONS) {
+                openModal("50 Question Limit", `You have already reached ${MAX_QUESTIONS} questions for Class ${targetClass} - ${subject}.`, false);
+                return;
+            }
+            questions.push({ id: Date.now(), targetClass, subject, text, options, correct });
+            localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+
+            document.getElementById('t-qtext').value = '';
+            document.getElementById('t-optA').value = '';
+            document.getElementById('t-optB').value = '';
+            document.getElementById('t-optC').value = '';
+            document.getElementById('t-optD').value = '';
+            
+            document.getElementById('teacher-q-filter').value = targetClass;
+            document.getElementById('teacher-subject-filter').value = subject;
+            loadTeacherQuestions();
+            openModal("Question Saved", `Question added to Class ${targetClass} (${subject}) paper.`);
+        }
+
+        function loadTeacherQuestions() {
+            let questions = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+            const filterVal = document.getElementById('teacher-q-filter').value;
+            const subjectFilter = document.getElementById('teacher-subject-filter').value;
+            
+            if (filterVal !== 'all') {
+                questions = questions.filter(q => (q.targetClass || 'all') === filterVal);
+            }
+            if (subjectFilter !== 'all') {
+                questions = questions.filter(q => (q.subject || 'Science') === subjectFilter);
+            }
+
+            document.getElementById('active-q-counter').innerText = `Showing ${questions.length} / ${MAX_QUESTIONS} questions`;
+
+            const container = document.getElementById('teacher-questions-list');
+            if (questions.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-sm p-6 text-center bg-slate-50 rounded-2xl border border-slate-200/70">No questions uploaded yet for this Class/Subject.</p>`;
+                return;
+            }
+            container.innerHTML = questions.map((q, i) => {
+                const classTag = (!q.targetClass || q.targetClass === 'all') ? 'All Classes' : `Class ${q.targetClass}`;
+                const subjectTag = q.subject || 'Science';
+                const optsDisplay = ['A', 'B', 'C', 'D']
+                    .filter(opt => q.options[opt])
+                    .map(opt => `${opt}: ${escapeHTML(q.options[opt])}`)
+                    .join(' | ');
+
+                return `
+                    <div class="p-4 bg-slate-50 border border-slate-200/80 rounded-xl flex justify-between items-center text-sm shadow-sm">
+                        <div class="pr-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-indigo-700">Q${i + 1}:</span>
+                                <span class="text-slate-900 font-medium">${escapeHTML(q.text)}</span>
+                                <span class="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">${classTag}</span>
+                                <span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">${subjectTag}</span>
+                            </div>
+                            <div class="text-xs text-slate-600 mt-1.5">
+                                ${optsDisplay}
+                                <span class="inline-block bg-emerald-600 text-white font-bold px-2 py-0.5 rounded ml-2">✓ Answer: ${q.correct}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deleteQuestion(${q.id})" class="text-rose-500 hover:text-rose-700 p-2 rounded-lg hover:bg-rose-50 transition" title="Delete question">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteQuestion(id) {
+            let questions = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+            questions = questions.filter(q => q.id !== id);
+            localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+            loadTeacherQuestions();
+        }
+
+        function confirmClearAllQuestions() {
+            const filterVal = document.getElementById('teacher-q-filter').value;
+            const subjectFilter = document.getElementById('teacher-subject-filter').value;
+            openConfirmModal(
+                "Clear Filtered Questions?",
+                "Are you sure you want to delete the currently displayed questions?",
+                function() {
+                    let questions = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+                    questions = questions.filter(q => {
+                        const matchClass = filterVal === 'all' || (q.targetClass || 'all') === filterVal;
+                        const matchSub = subjectFilter === 'all' || (q.subject || 'Science') === subjectFilter;
+                        return !(matchClass && matchSub);
+                    });
+                    localStorage.setItem(QUESTIONS_KEY, JSON.stringify(questions));
+                    loadTeacherQuestions();
+                }
+            );
+        }
+
+        function renderRanks() {
+            const filterClass = document.getElementById('filter-class').value;
+            const filterSection = document.getElementById('filter-section').value;
+            let submissions = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY)) || [];
+
+            if (filterClass !== 'all') submissions = submissions.filter(s => s.stdClass === filterClass);
+            if (filterSection !== 'all') submissions = submissions.filter(s => s.section === filterSection);
+
+            submissions.sort((a, b) => (b.score / b.total) - (a.score / a.total) || b.score - a.score);
+
+            const tbody = document.getElementById('ranks-table-body');
+            if (submissions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">No results available for the selected class/section.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = submissions.map((s, index) => {
+                const pct = s.total > 0 ? Math.round((s.score / s.total) * 100) : 0;
+                let badgeClass = "text-indigo-600 font-bold";
+                let trophy = "";
+                if (index === 0) { badgeClass = "text-amber-600 font-extrabold"; trophy = '<i class="fa-solid fa-trophy text-amber-500 mr-1"></i>'; }
+                else if (index === 1) { badgeClass = "text-slate-600 font-bold"; trophy = '<i class="fa-solid fa-medal text-slate-400 mr-1"></i>'; }
+                else if (index === 2) { badgeClass = "text-amber-800 font-bold"; trophy = '<i class="fa-solid fa-medal text-amber-700 mr-1"></i>'; }
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="p-3.5 ${badgeClass}">${trophy}#${index + 1}</td>
+                        <td class="p-3.5 font-semibold text-slate-900">${escapeHTML(s.name)}</td>
+                        <td class="p-3.5 text-slate-600">Class ${s.stdClass}</td>
+                        <td class="p-3.5 text-slate-600">Section ${s.section}</td>
+                        <td class="p-3.5 text-slate-600">${escapeHTML(s.subject || 'Science')}</td>
+                        <td class="p-3.5 font-bold text-slate-900">${s.score} / ${s.total}</td>
+                        <td class="p-3.5">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${pct >= 75 ? 'bg-emerald-100 text-emerald-800' : pct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">
+                                ${pct}%
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- Offline Class-Wise Paper Pack Export / Share / Import (No Cloud / No DB Server) ---
+        function getPaperPackQuestions() {
+            const allQ = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+            const clsSel = document.getElementById('pack-target-class');
+            const subSel = document.getElementById('pack-target-subject');
+            const targetClass = clsSel ? clsSel.value : 'all';
+            const targetSubject = subSel ? subSel.value : 'Science';
+
+            return allQ.filter(q => {
+                const classMatch = targetClass === 'all' || (q.targetClass || 'all') === targetClass || (q.targetClass || 'all') === 'all';
+                const subjectMatch = !targetSubject || (q.subject || 'Science') === targetSubject;
+                return classMatch && subjectMatch;
+            }).slice(0, MAX_QUESTIONS);
+        }
+
+        function buildPaperPackPayload() {
+            const clsSel = document.getElementById('pack-target-class');
+            const subSel = document.getElementById('pack-target-subject');
+            const targetClass = clsSel ? clsSel.value : 'all';
+            const targetSubject = subSel ? subSel.value : 'Science';
+            const qs = getPaperPackQuestions();
+
+            return {
+                app: "Bhanu Public School Exam Portal",
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                targetClass: targetClass,
+                subject: targetSubject,
+                questions: qs
+            };
+        }
+
+        function getCustomPaperCodePrefix() {
+            const el = document.getElementById('custom-paper-code-name');
+            return el ? el.value.trim() : '';
+        }
+
+        function encodePaperPackCode(payload) {
+            const customCode = getCustomPaperCodePrefix();
+            const enriched = Object.assign({}, payload, customCode ? { customCode } : {});
+            const jsonStr = JSON.stringify(enriched);
+            const bytes = new TextEncoder().encode(jsonStr);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            const packed = "BPSPACK1:" + btoa(binary);
+            return customCode ? `${customCode} :: ${packed}` : packed;
+        }
+
+        function decodePaperPackInput(rawInput) {
+            let trimmed = String(rawInput || '').trim();
+            if (!trimmed) throw new Error("Empty paper data.");
+
+            const markerIdx = trimmed.indexOf("BPSPACK1:");
+            if (markerIdx !== -1) {
+                trimmed = trimmed.slice(markerIdx).trim();
+            }
+
+            if (trimmed.startsWith("BPSPACK1:")) {
+                const b64 = trimmed.slice("BPSPACK1:".length).trim();
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                return JSON.parse(jsonStr);
+            }
+
+            return JSON.parse(trimmed);
+        }
+
+        function updatePaperPackPreview() {
+            const box = document.getElementById('teacher-paper-code-box');
+            const badge = document.getElementById('pack-matching-count');
+            if (!box || !badge) return;
+            const payload = buildPaperPackPayload();
+            badge.innerText = `${payload.questions.length} Qs in Selection`;
+            box.value = payload.questions.length > 0 ? encodePaperPackCode(payload) : '';
+        }
+
+        function downloadPaperPackFile() {
+            const payload = buildPaperPackPayload();
+            if (!payload.questions || payload.questions.length === 0) {
+                openModal("No Questions to Export", "Add or scan questions for the selected Class & Subject first.", false);
+                return;
+            }
+            const clsLabel = payload.targetClass === 'all' ? 'AllClasses' : `Class${payload.targetClass}`;
+            const subLabel = (payload.subject || 'Exam').replace(/[^a-zA-Z0-9_-]/g, '');
+            const filename = `BPS_${clsLabel}_${subLabel}_Paper.bpspaper.json`;
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            openModal("Paper File Downloaded", `Saved "${filename}" (${payload.questions.length} questions). Send this file to other phones via WhatsApp or Files.`);
+        }
+
+        async function sharePaperPack() {
+            const payload = buildPaperPackPayload();
+            if (!payload.questions || payload.questions.length === 0) {
+                openModal("No Questions to Share", "Add or scan questions for the selected Class & Subject first.", false);
+                return;
+            }
+            const clsLabel = payload.targetClass === 'all' ? 'All Classes' : `Class ${payload.targetClass}`;
+            const code = encodePaperPackCode(payload);
+            const shareText = `Bhanu Public School Exam Paper (${clsLabel} - ${payload.subject}, ${payload.questions.length} Qs). Copy & paste this Paper Code inside the app:
+
+${code}`;
+            const filename = `BPS_${payload.targetClass === 'all' ? 'AllClasses' : 'Class' + payload.targetClass}_${payload.subject}.json`;
+            const file = new File([JSON.stringify(payload, null, 2)], filename, { type: "application/json" });
+
+            if (navigator.share) {
+                try {
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: `BPS Exam Paper - ${clsLabel} (${payload.subject})`,
+                            text: `Exam paper for ${clsLabel} - ${payload.subject}`,
+                            files: [file]
+                        });
+                        return;
+                    }
+                    await navigator.share({
+                        title: `BPS Exam Paper - ${clsLabel} (${payload.subject})`,
+                        text: shareText
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            copyPaperPackCode();
+        }
+
+        function copyPaperPackCode() {
+            const payload = buildPaperPackPayload();
+            if (!payload.questions || payload.questions.length === 0) {
+                openModal("No Questions", "No questions found for the selected Class & Subject.", false);
+                return;
+            }
+            const code = encodePaperPackCode(payload);
+            const box = document.getElementById('teacher-paper-code-box');
+            if (box) {
+                box.value = code;
+                box.select();
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => {
+                    openModal("Paper Code Copied", "Paper Code copied! Paste it on another phone's app to save this class's question paper locally.");
+                }).catch(() => {
+                    openModal("Paper Code Ready", "Select and copy the Paper Code from the box below, then send via WhatsApp.");
+                });
+            } else {
+                openModal("Paper Code Ready", "Select and copy the Paper Code from the box below, then send via WhatsApp.");
+            }
+        }
+
+        function saveImportedPaperPackToLocal(rawText) {
+            try {
+                const parsed = decodePaperPackInput(rawText);
+                const incomingQs = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.questions) ? parsed.questions : []);
+                if (!incomingQs.length) {
+                    openModal("Invalid Paper", "No valid questions found in the paper file or code.", false);
+                    return;
+                }
+
+                const overrideClass = document.getElementById('import-paper-class')?.value || 'auto';
+                const overrideSubject = document.getElementById('import-paper-subject')?.value || 'auto';
+
+                const allExisting = JSON.parse(localStorage.getItem(QUESTIONS_KEY)) || [];
+                const cleanedIncoming = incomingQs.slice(0, MAX_QUESTIONS).map((q, idx) => {
+                    const resolvedClass = overrideClass !== 'auto'
+                        ? overrideClass
+                        : (q.targetClass || parsed.targetClass || '6');
+                    const resolvedSubject = overrideSubject !== 'auto'
+                        ? overrideSubject
+                        : (q.subject || parsed.subject || 'Science');
+                    const opts = q.options || {};
+                    return {
+                        id: Date.now() + idx + Math.floor(Math.random() * 1000),
+                        targetClass: String(resolvedClass),
+                        subject: String(resolvedSubject),
+                        text: String(q.text || `Question ${idx + 1}`).trim(),
+                        options: {
+                            A: String(opts.A || '').trim(),
+                            B: String(opts.B || '').trim(),
+                            C: String(opts.C || '').trim(),
+                            D: String(opts.D || '').trim()
+                        },
+                        correct: ['A', 'B', 'C', 'D'].includes(String(q.correct || '').toUpperCase())
+                            ? String(q.correct).toUpperCase()
+                            : 'A'
+                    };
+                }).filter(q => q.text && (q.options.A || q.options.B));
+
+                if (!cleanedIncoming.length) {
+                    openModal("Empty Questions", "Imported paper had no valid question options.", false);
+                    return;
+                }
+
+                // Replace existing questions for the imported class+subject pairs so the phone gets the latest paper cleanly
+                const pairKeys = new Set(cleanedIncoming.map(q => `${q.targetClass}__${q.subject}`));
+                const retained = allExisting.filter(q => !pairKeys.has(`${q.targetClass || 'all'}__${q.subject || 'Science'}`));
+                const merged = [...retained, ...cleanedIncoming];
+
+                localStorage.setItem(QUESTIONS_KEY, JSON.stringify(merged));
+                if (typeof loadTeacherQuestions === 'function') {
+                    try { loadTeacherQuestions(); } catch (e) {}
+                }
+                updatePaperPackPreview();
+
+                const firstQ = cleanedIncoming[0];
+                const clsMsg = firstQ.targetClass === 'all' ? 'All Classes' : `Class ${firstQ.targetClass}`;
+                if (document.getElementById('std-class') && firstQ.targetClass !== 'all') {
+                    document.getElementById('std-class').value = firstQ.targetClass;
+                }
+                if (document.getElementById('std-subject') && firstQ.subject) {
+                    document.getElementById('std-subject').value = firstQ.subject;
+                }
+
+                openModal(
+                    "Paper Saved to This Phone!",
+                    `Saved ${cleanedIncoming.length} question(s) locally for ${clsMsg} (${firstQ.subject}). Entering this class will now show this question paper!`
+                );
+            } catch (err) {
+                console.error(err);
+                openModal("Could Not Load Paper", "Please check that you selected a valid paper file or pasted the complete Paper Code.", false);
+            }
+        }
+
+        function handlePaperFileImport(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                saveImportedPaperPackToLocal(e.target.result);
+                input.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function importPaperFromCodeInput() {
+            const codeVal = document.getElementById('student-paper-code-input')?.value || '';
+            saveImportedPaperPackToLocal(codeVal);
+        }
+
+        // Hook loadTeacherQuestions so pack preview stays in sync
+        const __origLoadTeacherQuestions = loadTeacherQuestions;
+        loadTeacherQuestions = function() {
+            __origLoadTeacherQuestions();
+            updatePaperPackPreview();
+        };
+        updatePaperPackPreview();
+
+        // Auto-load shared paper from URL hash (#paper=...) if present
+        (function autoImportFromUrlHash() {
+            try {
+                const hash = window.location.hash || '';
+                if (hash.startsWith('#paper=')) {
+                    const encoded = decodeURIComponent(hash.slice('#paper='.length));
+                    if (encoded) {
+                        saveImportedPaperPackToLocal(encoded);
+                    }
+                }
+            } catch (e) {}
+        })();
+
+    </script>
+</body>
+</html>
